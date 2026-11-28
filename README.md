@@ -15,11 +15,11 @@ I built this workbook to make that easier: find any product, add up a meal, and 
 
 ### Search
 
-Type a product, a brand or a barcode and you get every match with its photo, nutrients per 100g, portions and a link to its page on Open Food Facts.
+Type a product name and you get every match with its photo, nutrients per 100g, portions and a link to its page on Open Food Facts.
 
-Behind the search box there are 246,846 products. Names and brands are stored a second time without accents or capitals, so "maria", "María" and "MARIA" find the same products. Results are sorted so the useful ones come first: products with reliable data, then products where all your words are in the name (not only in the brand), then the most scanned ones. They come in pages of 20, 50 or 100, because every photo is downloaded from the internet and showing thousands at once took minutes.
+Behind the search box there are 246,846 products. Names are stored a second time in lowercase and without accents, so "maria" finds "Galletas María". Results are sorted so the useful ones come first: products with reliable data, then the most scanned ones. They come in pages of 20, 50 or 100, because every photo is downloaded from the internet and showing thousands at once took minutes.
 
-Every product also says how much you can trust its numbers: ✓ when they look right, *Minor issue* when Open Food Facts has small doubts, and &#9888;&#xFE0E; *Check label* when they don't add up. Flagged products are not hidden, because someone looking for their own barcode should still find it.
+Every product also says how much you can trust its numbers: ✓ when they look right, *Minor issue* when Open Food Facts has small doubts, and &#9888;&#xFE0E; *Check label* when they don't add up. Flagged products are not hidden, they go at the end, because someone looking for their own product should still find it.
 
 ![Search](screenshots/search.png)
 
@@ -71,15 +71,15 @@ How far the data can be trusted. It shows how many products were flagged and whi
 
 **Clean data** → Power Query reads the full Open Food Facts export, keeps the products sold in Spain and fixes types, text and impossible values. Products with numbers that don't add up are flagged, not deleted.
 
-**Every decision written down** → [docs/decisions.md](docs/decisions.md) explains 26 decisions day by day: what I chose, why, and what I left out.
+**Every decision written down** → [docs/decisions.md](docs/decisions.md) explains 27 decisions day by day: what I chose, why, and what I left out.
 
 **Documented workbook** → [docs/workbook_structure.md](docs/workbook_structure.md) explains every sheet and [docs/workbook_formulas.md](docs/workbook_formulas.md) every formula and measure.
 
 **Data model** → the dashboard runs on Power Pivot: DAX columns and measures, slicers, and CUBEVALUE for the cards and the map. The clean table is never changed for a chart.
 
-**Modern Excel** → Search is one dynamic array formula (LET, FILTER, SORTBY, MMULT, IMAGE). The heavy parts are calculated once, in named formulas, so searching 246,846 products stays fast.
+**Modern Excel** → Search is one formula built step by step with LET: FILTER finds the products, SORTBY puts them in order, DROP and TAKE cut one page and IMAGE shows the photos.
 
-**Macros only where formulas can't** → paging, the calculator keys, the zoom of each sheet and two chart details. All the code is in [vba/](vba), commented.
+**Macros only where formulas can't** → the calculator keys, the zoom of each sheet and two chart details. All the code is in [vba/](vba), commented.
 
 **Ready for new data** → replace the export and press Refresh All. Lists like supermarket brands and countries are tables, so they can grow without touching a formula.
 

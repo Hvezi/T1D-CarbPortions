@@ -257,3 +257,13 @@ Power Query needs the full address of the data file, and that address changes on
 ### Home sheet
 
 The workbook opens on a cover with one card per sheet, each with a photo of the sheet and one line about what it does. Someone who opens the file for the first time knows where to go without reading anything else.
+
+<br>
+
+## 28 November 2026
+
+### Simpler search
+
+The formulas and cells of the Search sheet were giving me problems, so I simplified them: one formula with FILTER, SORTBY, DROP and TAKE, and the page number is typed instead of changed with buttons.
+
+**Left out:** searching by brand or barcode, and words in any order.

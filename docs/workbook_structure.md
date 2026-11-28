@@ -33,28 +33,19 @@ AnalysisData is hidden, not locked: right click on any tab > Unhide.
 
 **Inputs**
 
-- **SearchTerm** (C7): name, brand or barcode. Formatted as text, so barcodes keep their leading zeros.
+- **SearchTerm** (C7): the product name to look for.
 - **ResultLimit** (G7): products per page, 20, 50 or 100, from a dropdown.
-- **PageNumber** (I7): the page to show, changed with the ‹ and › buttons (*vba/modSearch.bas*).
-
-**Named formulas**
-
-Saved in the Name Manager, not in cells, so each calculation lives in one place.
-
-- **SearchKey:** the search in lowercase and without accents.
-- **SearchHits:** one value per product, 1 if it matches the search and 0 if not.
-- **SearchTotal:** number of matches. It reads the hidden cell P7, so the search over every product runs once instead of every time a formula needs the total.
-- **SearchPages:** number of pages, never less than 1.
-- **CurrentPage:** the page really shown, kept between 1 and the last page.
+- **PageNumber** (I7): the page to show, typed by the user.
+- **SearchTotal** (N7): the number of matches, used by the counter and the number of pages. Hidden.
 
 **What the user sees**
 
-- The results: one formula that fills the whole page, under fixed headers.
-- A counter under the search box ("Showing 51–100 of 2,661") and the number of pages next to the page box.
+- The results: one formula in B11 that fills the whole page, under fixed headers.
+- A counter under the search box and the number of pages next to the page box.
 - A "View" link in every row with a product, one formula per row, because links inside a spilled formula can't be clicked.
 - A card on the left with how to search and what the Data column means.
 
-**Macros** (*vba/Search.cls*): the page goes back to 1 when the search or the page size changes, and the sheet opens at 80%.
+**Macro** (*vba/Search.cls*): the sheet opens at 80%.
 
 <br>
 
