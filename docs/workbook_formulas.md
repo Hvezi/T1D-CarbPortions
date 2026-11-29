@@ -185,12 +185,23 @@ Every formula of the workbook and what each part does. Lines that start with -- 
 
 ## Settings
 
+### C3, C5 and C17
+
 ```
 =HYPERLINK("https://world.openfoodfacts.org/data", "Open Food Facts")
-=ROWS(tblProducts)
+=HYPERLINK("https://opendatacommons.org/licenses/odbl/1-0/", "Open Database License (ODbL)")
+=HYPERLINK("https://github.com/Hvezi/T1D-CarbPortions", "github.com/Hvezi/T1D-CarbPortions")
+-- a link with the text that shows in the cell: the data source, its license and this repository.
 ```
 
-C3, C5 and C17 are links built with HYPERLINK, and C9 counts the products of the table. The rest are typed by hand.
+### C9
+
+```
+=ROWS(tblProducts)
+-- number of rows in tblProducts: the products in the workbook.
+```
+
+The rest of the cells are typed by hand.
 
 <br>
 
@@ -198,47 +209,49 @@ C3, C5 and C17 are links built with HYPERLINK, and C9 counts the products of the
 
 ### Columns
 
-Calculated row by row inside the model. They don't exist in the Data sheet.
+Calculated row by row inside the data model, so they don't exist in the Data sheet.
 
-**carb_band:** the 10g interval of the product.
+### carb_band
 
 ```
-= VAR b = MIN(FLOOR([carbohydrates_100g], 10), 90) RETURN b & "-" & b + 10 & "g"
+= VAR b = MIN(FLOOR([carbohydrates_100g], 10), 90)
+  RETURN b & "-" & b + 10 & "g"
+-- the 10g interval of the product. FLOOR rounds the carbs down to the 10 below: 24.5 becomes 20, so "20-30g". MIN puts products with exactly 100g in the last interval, "90-100g".
 ```
 
-FLOOR rounds down to the 10 below: 24.5 becomes 20, so "20-30g". MIN puts products with exactly 100g in the last interval, "90-100g".
-
-**sugar_free, whole_grain, gluten_free:** "Yes" if the name says it.
+### sugar_free, whole_grain and gluten_free
 
 ```
 = IF(SEARCH("sin azucar", [search_name], 1, 0) + SEARCH("sugar free", [search_name], 1, 0) + SEARCH("0% azucar", [search_name], 1, 0) + SEARCH("zero", [search_name], 1, 0) > 0, "Yes", "No")
+-- "Yes" if the name says it. SEARCH gives 0 when it doesn't find the text, so if any of the words is there, the sum is above 0.
+-- whole_grain looks for "integral", "whole grain", "wholegrain" and "whole wheat", and gluten_free for "sin gluten", "gluten free" and "glutenfree".
 ```
 
-SEARCH gives 0 when it doesn't find the text. If any of the words is found, the sum is above 0 and the answer is "Yes". *whole_grain* looks for "integral", "whole grain", "wholegrain" and "whole wheat", and *gluten_free* for "sin gluten", "gluten free" and "glutenfree".
-
-**brand_type:** private label, other brand or unknown.
+### brand_type
 
 ```
-= VAR b = [search_brand] VAR matches = COUNTROWS(FILTER(tblPrivateLabels, b = tblPrivateLabels[brand] || LEFT(b, LEN(tblPrivateLabels[brand]) + 1) = tblPrivateLabels[brand] & " ")) RETURN IF(b = "", "Unknown brand", IF(matches > 0, "Private labels", "Other brands"))
+= VAR b = [search_brand]
+  VAR matches = COUNTROWS(FILTER(tblPrivateLabels, b = tblPrivateLabels[brand] || LEFT(b, LEN(tblPrivateLabels[brand]) + 1) = tblPrivateLabels[brand] & " "))
+  RETURN IF(b = "", "Unknown brand", IF(matches > 0, "Private labels", "Other brands"))
+-- matches counts the supermarket brands that are the brand of the product, or that it starts with followed by a space ("carrefour bio" starts with "carrefour ").
+-- no brand gives "Unknown brand", at least one match gives "Private labels", and the rest are "Other brands".
 ```
 
-*matches* counts the supermarket brands that are the brand of the product, or that it starts with followed by a space ("carrefour bio" starts with "carrefour "). No brand gives "Unknown brand", at least one match gives "Private labels", and the rest are "Other brands".
-
-**main_brand:** the first brand of the product.
+### main_brand
 
 ```
-= VAR b = [search_brand] VAR p = SEARCH(",", b, 1, 0) RETURN IF(p = 0, b, TRIM(LEFT(b, p - 1)))
+= VAR b = [search_brand]
+  VAR p = SEARCH(",", b, 1, 0)
+  RETURN IF(p = 0, b, TRIM(LEFT(b, p - 1)))
+-- the first brand of the product. p is where the first comma is: if there is none, the whole brand, and if there is one, the text before it. "hacendado, mercadona" gives "hacendado".
 ```
 
-*p* is where the first comma is. If there is none, the whole brand. If there is one, the text before it: "hacendado, mercadona" gives "hacendado".
-
-**name_and_brand:** the name and the brand together.
+### name_and_brand
 
 ```
 = [product_name] & IF(ISBLANK([brands_en]), "", " · " & [brands_en])
+-- the name and the brand together, for the most scanned list, so two products with the same name and a different brand don't merge into one row.
 ```
-
-Used in the most scanned list, so two products with the same name and a different brand don't merge into one row.
 
 ### Measures
 
@@ -273,69 +286,68 @@ Brands := CALCULATE(DISTINCTCOUNT(tblProducts[main_brand]), tblProducts[nutritio
 
 ## AnalysisData
 
-### CUBEVALUE and the filters
+CUBEVALUE asks the data model for one number: a measure, with some filters. The filters of the dashboard go in by name (*Slicer_carb_band*, *Slicer_brand_type*…), so these cells change when the user filters, like a pivot table.
 
-CUBEVALUE asks the data model for one number: which measure and with which filters. The filters the user picks on the dashboard are passed in by name (*Slicer_carb_band*, *Slicer_brand_type*…), so the number changes when the user filters. That's how cells, which aren't pivot tables, still react to the filters.
-
-### Carb chart (F3 to F12)
+### F3 to F12 (carb chart)
 
 ```
 =CUBEVALUE("ThisWorkbookDataModel", Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free, "[Measures].[Products]", "[tblProducts].[carb_band].&[" & E3 & "]") / CUBEVALUE("ThisWorkbookDataModel", Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free, "[Measures].[Products]")
+-- the products of the interval in column E divided by all the products: the share of each interval.
+-- the carb interval filter is left out on purpose, because this chart is already split by interval.
+-- the intervals in E3:E12 are typed as text ('0-10g), so Excel doesn't turn them into dates.
 ```
 
-The products of one interval divided by all the products. The interval comes from column E, typed as text ('0-10g) so Excel doesn't turn it into a date. The carb interval filter is left out on purpose, because this chart is already split by interval.
-
-### Sugar chart (F18 to F27, and G to J)
+### F18 to F27 (sugar chart)
 
 ```
 =CUBEVALUE("ThisWorkbookDataModel", Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free, "[Measures].[Sugar %]", "[tblProducts].[carb_band].&[" & E18 & "]")
+-- the share of the carbs that is sugar, for the interval in column E. The intervals in E18:E27 are typed as text too.
 ```
 
-The share of sugar of each interval. The intervals in E18:E27 are typed as text too.
+### G18 to J27 (colours of the sugar chart)
 
-Columns G to J give each point its colour. Each column is one colour of the chart, and copies the value only if it falls in its range:
+```
+=IF(F18>=0.5, F18, NA())
+-- G: copies the value only if it is 50% or more.
+=IF(AND(F18>=0.4, F18<0.5), F18, NA())
+-- H: only from 40% to 50%.
+=IF(AND(F18>=0.3, F18<0.4), F18, NA())
+-- I: only from 30% to 40%.
+=IF(F18<0.3, F18, NA())
+-- J: only below 30%.
+-- each column is one colour of the chart, and charts don't draw #N/A, so each interval shows one point in the colour of its range. When a filter changes the value, the point changes colour.
+```
 
-| Column | Range | Formula (row 18) |
-|---|---|---|
-| G | 50% or more | `=IF(F18>=0.5, F18, NA())` |
-| H | 40% to 50% | `=IF(AND(F18>=0.4, F18<0.5), F18, NA())` |
-| I | 30% to 40% | `=IF(AND(F18>=0.3, F18<0.4), F18, NA())` |
-| J | Less than 30% | `=IF(F18<0.3, F18, NA())` |
-
-Charts don't draw #N/A, so each interval shows only one point, in the colour of its range. When a filter changes a value, the point moves to another column and changes colour.
-
-### Map (column D of tblCountries, D122 to D138)
+### D122 to D138 (map)
 
 ```
 =CUBEVALUE("ThisWorkbookDataModel", Slicer_carb_band, Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free, "[Measures].[Also sold in %]", "[tblCountries].[Country].&[" & B122 & "]")
+-- the share of the products that are also sold in the country of that row. Filled maps can't read pivot tables, so the map reads this column.
 ```
 
-The share of products also sold in the country of that row. Filled maps can't read pivot tables, so the map reads this column.
-
-### Map card (B140 to B142)
+### B140 to B142 (map card)
 
 ```
 =XLOOKUP(MAX(tblCountries[Also sold in %]), tblCountries[Also sold in %], tblCountries[Country])
+-- the country with the highest share: MAX finds the share and XLOOKUP returns its country.
 =TEXT(MAX(tblCountries[Also sold in %]), "0.00%")
+-- that share as a % with 2 decimals.
 =TEXT(CUBEVALUE("ThisWorkbookDataModel", "[Measures].[Also sold in]", "[tblCountries].[Country].&[" & B140 & "]", Slicer_carb_band, Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free), "#,##0") & " products"
+-- the number of products also sold in that country.
 ```
 
-The country with the highest share, its share and its number of products. MAX finds the highest share and XLOOKUP returns its country. Sorting the table wouldn't work: a country with no products for the current filter gets an empty text, and sorting puts text before numbers.
-
-### Key numbers (B147, B150, B153, B156, B159)
+### B147, B150, B153, B156 and B159 (key numbers)
 
 ```
 =TEXT(CUBEVALUE("ThisWorkbookDataModel", Slicer_carb_band, Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free, "[Measures].[Products]"), "#,##0")
+-- products.
+=TEXT(CUBEVALUE("ThisWorkbookDataModel", Slicer_carb_band, Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free, "[Measures].[Median carbs]"), "0.0") & "g"
+-- median carbs.
+=TEXT(CUBEVALUE("ThisWorkbookDataModel", Slicer_carb_band, Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free, "[Measures].[Carb-free %]"), "0.0%")
+-- carb-free products.
+=TEXT(CUBEVALUE("ThisWorkbookDataModel", Slicer_carb_band, Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free, "[Measures].[Sugar-free %]"), "0.0%")
+-- sugar-free products.
+=TEXT(CUBEVALUE("ThisWorkbookDataModel", Slicer_carb_band, Slicer_brand_type, Slicer_sugar_free, Slicer_whole_grain, Slicer_gluten_free, "[Measures].[Brands]"), "#,##0")
+-- brands.
+-- the same formula in each card, with another measure and format. TEXT gives the number its format, because CUBEVALUE overwrites the format of the cell.
 ```
-
-The same formula in each card, changing the measure and the format:
-
-| Cell | Card | Measure | Format |
-|---|---|---|---|
-| B147 | Products | Products | `"#,##0"` |
-| B150 | Median carbs | Median carbs | `"0.0"` and "g" |
-| B153 | Carb-free | Carb-free % | `"0.0%"` |
-| B156 | Sugar-free | Sugar-free % | `"0.0%"` |
-| B159 | Brands | Brands | `"#,##0"` |
-
-TEXT gives the number its format. Without it, CUBEVALUE overwrites the format of the cell.
