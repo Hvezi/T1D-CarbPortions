@@ -73,9 +73,9 @@ AnalysisData is hidden, not locked: right click on any tab > Unhide.
 
 - **Cards:** products in the file, validated, flagged and with minor issues.
 - **Charts:** why products are flagged, and which data is missing most often.
-- **Things to know:** notes on the limits of the data, with the download date.
+- **Things to know:** notes on the limits of the data.
 - Everything is calculated in the hidden columns AH:AL, and the cards and charts read from there.
-- The sheet opens at 90% (*vba/Quality.cls*).
+- The sheet opens at 82% (*vba/Quality.cls*).
 
 <br>
 

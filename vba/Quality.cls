@@ -1,9 +1,6 @@
 ' Quality (sheet module)
-' Opens the sheet at 90%, from the top left corner.
-' See docs/decisions.md, "Quality sheet" and "Look of the sheets"
+' Opens the sheet at 82%.
 
 Private Sub Worksheet_Activate()
-    ActiveWindow.Zoom = 90
-    ActiveWindow.ScrollRow = 1
-    ActiveWindow.ScrollColumn = 1
+    ActiveWindow.Zoom = 82
 End Sub

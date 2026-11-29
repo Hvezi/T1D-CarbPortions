@@ -100,55 +100,86 @@ Every formula of the workbook and what each part does. Lines that start with -- 
 
 ## Quality
 
-Everything is in the hidden columns AH to AL. Column AI has the numbers, and AJ and AK have what the cards and charts show.
-
-### Cards (AI1 to AI4)
+### AI7 to AI10
 
 ```
 =ROWS(tblProducts)
+-- number of rows in tblProducts: the products in the file.
 =COUNTIF(tblProducts[nutrition_check],"OK")
+-- counts the rows of nutrition_check that say "OK": the validated products.
 =COUNTIF(tblProducts[nutrition_check],"Check")
+-- the same, but "Check": the flagged products.
 =COUNTIFS(tblProducts[nutrition_check],"OK",tblProducts[data_quality_errors_tags],"*nutrition*")
+-- counts the products that say "OK" and whose Open Food Facts errors contain "nutrition", both at once: the minor issues.
 ```
 
-Products in the file, validated, flagged, and validated but with a nutrition error from Open Food Facts (the "Minor issue" of Search). Next to them, `=TEXT(AI1,"#,##0")` in AJ gives each number its format, and AK2 has the share of the file, `=TEXT(AI2/AI1,"0.0%")&" of the file"`.
-
-### Why products are flagged (AI7 to AI11)
-
-One formula per check of *nutrition_check*. SUMPRODUCT with `--` counts how many products are TRUE.
+### AJ7 to AJ10 and AK8
 
 ```
-=SUMPRODUCT(--(tblProducts[sugars_100g]>tblProducts[carbohydrates_100g]))
-=SUMPRODUCT((tblProducts[fat_100g]<>"")*(tblProducts[saturated-fat_100g]>tblProducts[fat_100g]))
-=SUMPRODUCT(--(tblProducts[fat_100g]+tblProducts[carbohydrates_100g]+tblProducts[proteins_100g]>105))
+=TEXT(AI7,"#,##0")
+-- the number of the same row in AI with a thousands separator. The cards show these cells.
+=TEXT(AI8/AI7,"0.0%")&" of the file"
+-- validated products divided by the products in the file, as a %.
+```
+
+### AI13 to AI17
+
+```
+=SUM(IF(tblProducts[sugars_100g] > tblProducts[carbohydrates_100g], 1, 0))
+-- 1 if sugars is bigger than carbs, 0 if not, row by row, and then the sum: how many products have more sugar than carbs.
+=SUM(IF((tblProducts[fat_100g] <> "") * (tblProducts[saturated-fat_100g] > tblProducts[fat_100g]), 1, 0))
+-- 1 if fat is not empty and saturated fat is bigger than fat, both in the same row. An empty fat would count as 0 and flag products that only lack the data.
+=SUM(IF(tblProducts[fat_100g] + tblProducts[carbohydrates_100g] + tblProducts[proteins_100g] > 105, 1, 0))
+-- 1 if fat, carbs and protein add up to more than 105g. 100g of product can't hold more than 100g of nutrients, and the 5 extra are for rounding.
 =COUNTIF(tblProducts[energy-kcal_100g],">900")
-=LET(k,tblProducts[energy-kcal_100g],c,tblProducts[carbohydrates_100g],pr,tblProducts[proteins_100g],f,tblProducts[fat_100g],po,tblProducts[polyols_100g],fi,tblProducts[fiber_100g],calc,4*(c-po)+2.4*po+4*pr+9*f+2*fi,d,ABS(k-calc),SUM((k<>"")*(pr<>"")*(f<>"")*(d>50)*(d>0.5*calc)))
+-- counts the products with more than 900 kcal per 100g. Pure fat has about 900.
+=LET(
+    kcal,     tblProducts[energy-kcal_100g],
+    carbs,    tblProducts[carbohydrates_100g],
+    protein,  tblProducts[proteins_100g],
+    fat,      tblProducts[fat_100g],
+    polyols,  tblProducts[polyols_100g],
+    fiber,    tblProducts[fiber_100g],
+    -- the first six take a column of tblProducts each.
+    expected, 4 * (carbs - polyols) + 2.4 * polyols + 4 * protein + 9 * fat + 2 * fiber,
+    -- the kcal the product should have, with the EU factors: each number is the kcal of 1g of that nutrient.
+    gap,      ABS(kcal - expected),
+    -- the kcal of the label minus the expected ones, without the sign.
+    SUM(IF((kcal <> "") * (protein <> "") * (fat <> "") * (gap > 50) * (gap > 0.5 * expected), 1, 0))
+    -- 1 if kcal, protein and fat are not empty, the gap is more than 50 kcal and more than half of expected. Then the sum.
+)
 ```
 
-1. More sugar than carbs.
-2. More saturated fat than fat.
-3. Fat, carbs and protein adding up to more than 105g per 100g.
-4. More than 900 kcal per 100g.
-5. Kcal that don't match the nutrients. *calc* works out the kcal from the nutrients with the EU factors (4 per gram of carbs and protein, 9 fat, 2.4 polyols, 2 fibre). A product counts when the difference *d* is more than 50 kcal and more than half of *calc*. Only products with kcal, protein and fat are checked.
+### AK13
 
-`=SORTBY(AH7:AI11,AI7:AI11,1)` in AK7 sorts the five checks from fewest to most products. The chart reads that sorted list, so the longest bar ends up on top.
+```
+=SORTBY(AH13:AI17,AI13:AI17,1)
+-- the five rules sorted from fewest to most products. The chart reads this list, so the longest bar ends up on top.
+```
 
-### Missing data (AI14 to AI19)
+### AI21 to AI26
 
 ```
 =COUNTBLANK(tblProducts[sugars_100g])/ROWS(tblProducts)
+-- counts the empty cells of sugars_100g and divides them by the rows of tblProducts: the share without the data.
+=COUNTBLANK(tblProducts[fiber_100g])/ROWS(tblProducts)
+-- the same with fiber_100g.
+=COUNTBLANK(tblProducts[serving_quantity])/ROWS(tblProducts)
+-- the same with serving_quantity.
+=COUNTBLANK(tblProducts[brands_en])/ROWS(tblProducts)
+-- the same with brands_en.
+=COUNTBLANK(tblProducts[main_category_en])/ROWS(tblProducts)
+-- the same with main_category_en.
 =1-SUM(COUNTIF(tblProducts[nutriscore_grade],{"a","b","c","d","e"}))/ROWS(tblProducts)
+-- COUNTIF counts the products with each grade from a to e, SUM adds them up and 1 minus that share is the share without a grade. Not COUNTBLANK, because "not-applicable" is not empty but isn't a grade either.
 ```
 
-Empty cells divided by all products. The first line is sugars, and the same formula is repeated for fibre, serving size, brand and category. Nutri-Score is different: "not-applicable" is not empty but isn't a grade either, so it counts the products with a grade from a to e and takes the rest. AK14 sorts them the same way as the flagged checks.
-
-### Download date (AH22)
+### AK21
 
 ```
-="Data downloaded on "&DAY(Settings!$C$7)&" "&CHOOSE(MONTH(Settings!$C$7),"January","February","March","April","May","June","July","August","September","October","November","December")&" "&YEAR(Settings!$C$7)
+=SORTBY(AH21:AI26,AI21:AI26,1)
+-- the same as AK13, for the missing data chart.
 ```
-
-Built piece by piece instead of with TEXT, because the date codes of TEXT change with the language of Excel. In a Spanish Excel, "yyyy" doesn't work.
 
 <br>
 
