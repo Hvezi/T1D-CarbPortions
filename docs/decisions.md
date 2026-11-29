@@ -131,7 +131,7 @@ For example, a bread with 50g of carbs per 100g, and you eat 60g: 50 × 60 ÷ 10
 
 The calculator uses the barcode and not the name, because 8 different products are called "Paleta de Teruel". The portions of the meal come from the total carbs, not from adding up rounded numbers.
 
-Later it got the look of a real calculator, with a screen for the totals and two keys: C clears the meal and ← removes the last food.
+Later it got the look of a real calculator, with a screen for the totals and a key, C, that clears the meal.
 
 It stops at portions on purpose, because insulin doses depend on each person.
 

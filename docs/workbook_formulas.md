@@ -1,8 +1,6 @@
-Asi queda la primera parte del workbook formulas, sin mas 
-
 # Workbook formulas
 
-Every formula of the workbook and what each part does. 
+Every formula of the workbook and what each part does. Lines that start with -- are explanations, not part of the formula.
 
 <br>
 
@@ -17,7 +15,7 @@ Every formula of the workbook and what each part does.
     sorted,SORTBY(FILTER(tblProducts,Matches),FILTER(tblProducts[nutrition_check],Matches),-1,FILTER(ISNUMBER(SEARCH("nutrition",tblProducts[data_quality_errors_tags])), Matches),1,FILTER(tblProducts[unique_scans_n],Matches),-1),
     -- takes the matching products, with all their columns, and sorts them: nutrition_check first ("OK" before "Check"), then the ones without a nutrition error, then unique_scans_n from most to fewest.
     page,TAKE(DROP(sorted,(PageNumber-1)*ResultLimit),ResultLimit),
-    sets the rows of each page. It drops (page − 1) × rows per page from sorted and keeps the next ones: page 3 with 50 rows is (3 − 1) × 50 = 100, so DROP removes the first 100 and TAKE keeps 50.
+    -- sets the rows of each page. It drops (page − 1) × rows per page from sorted and keeps the next ones: page 3 with 50 rows is (3 − 1) × 50 = 100, so DROP removes the first 100 and TAKE keeps 50.
     carbs,CHOOSECOLS(page,15),
     -- column 15 of page, the carbs per 100g.
     photo,IFERROR(IMAGE(CHOOSECOLS(page,4)),"–"),
@@ -27,7 +25,7 @@ Every formula of the workbook and what each part does.
     table,HSTACK(CHOOSECOLS(page,1,2,3,11),carbs,carbs/10,CHOOSECOLS(page,17,13,16,12),data),
     -- sets the final order of the columns: picks them and puts carbs/10, the portions, after the carbs.
     IF(SearchTerm="","",IF(OR(Matches),IFERROR(HSTACK(photo,IF(table="","–",table)),"No more pages"),"No results"))
-    -- if the search is empty, nothing. If there are matches, the results, starting with the photo and with "–" in empty cells. If the page doesn't exist, "No more pages".
+    -- if the search is empty, nothing. If there are matches, the results, starting with the photo and with "–" in empty cells. If the page doesn't exist, "No more pages". If nothing matches, "No results".
 )
 ```
 
@@ -35,69 +33,68 @@ Every formula of the workbook and what each part does.
 
 ```
 =COUNTIF(tblProducts[search_name], "*" & SearchTerm & "*")
--- Counts the products whose search_name contains SearchTerm, the same check as Matches.
+-- counts the products whose search_name contains SearchTerm, the same check as Matches.
 ```
 
 ### K7
 
 ```
 =IF(OR(SearchTerm = "", SearchTotal = 0), "", "of " & ROUNDUP(SearchTotal / ResultLimit, 0))
--- SearchTotal divided by the rows per page, rounded up. Empty if there is no search or no match.
+-- searchTotal divided by the rows per page, rounded up. Empty if there is no search or no match.
 ```
 
 ### C8
 
 ```
 =IF(OR(SearchTerm = "", SearchTotal = 0), "", "Showing " & (PageNumber - 1) * ResultLimit + 1 & "–" & MIN(PageNumber * ResultLimit, SearchTotal) & " of " & TEXT(SearchTotal, "#,##0"))
--- The first row is the rows dropped plus 1, and the last one is page × rows per page, never more than the total.
+-- the first row is the rows dropped plus 1, and the last one is page × rows per page, never more than the total.
 ```
 
 ### N11 to N110
 
 ```
 =IF(C11 = "", "", HYPERLINK("https://es.openfoodfacts.org/product/" & C11, "View"))
--- Link to the product page, built from the barcode of the same row. Empty if the row has no product. It is one formula per row because links inside B11's results can't be clicked.
+-- link to the product page, built from the barcode of the same row. Empty if the row has no product. It is one formula per row because links inside B11's results can't be clicked.
 ```
-
 
 <br>
 
 ## Calculator
 
-The three columns of *tblMeal* are calculated columns: written once, they fill the whole column. `[@Barcode]` means "the barcode of this row".
-
-### Product (column E)
+### E14 to E23 (Product)
 
 ```
 =IF([@Barcode] = "", "", LET(n, XLOOKUP([@Barcode], tblProducts[code], tblProducts[product_name], "Not found"), IF(LEN(n) > 36, LEFT(n, 35) & "…", n)))
+-- if Barcode is empty, nothing. n is the name of the product: XLOOKUP looks for the barcode of this row in tblProducts[code] and returns its product_name, or "Not found". If n has more than 36 characters, it shows the first 35 and "…", otherwise n.
 ```
 
-XLOOKUP looks for the barcode in the product table and returns its name, or "Not found". Names longer than 36 characters are cut and end in "…", so they fit in the column.
-
-### Carbs (column F)
+### F14 to F23 (Carbs)
 
 ```
 =IF(OR([@Barcode] = "", [@[Amount (g or ml)]] = ""), "", LET(c, XLOOKUP([@Barcode], tblProducts[code], tblProducts[carbohydrates_100g], ""), IF(c = "", "", ROUND(c * [@[Amount (g or ml)]] / 100, 1))))
+-- if Barcode or Amount is empty, nothing. c is the carbs per 100g of the product, found the same way as n. Then c × Amount ÷ 100, rounded to 1 decimal: 50 × 60 ÷ 100 = 30.
 ```
 
-Empty until the row has a barcode and an amount. *c* is the carbs per 100g of the product. Then carbs per 100g × amount ÷ 100, with 1 decimal: 50 × 60 ÷ 100 = 30.
-
-### Portions (column G)
+### G14 to G23 (Portions)
 
 ```
 =IF([@[Carbs (g)]] = "", "", ROUND([@[Carbs (g)]] / 10, 1))
+-- if Carbs is empty, nothing. Otherwise the carbs divided by 10, rounded to 1 decimal.
 ```
 
-The carbs of the row divided by 10.
-
-### Screen (K1 and K2, hidden)
+### D9 (total carbs)
 
 ```
 =TEXT(SUM(tblMeal[Carbs (g)]),"0.0")&"g"
-=TEXT(SUM(tblMeal[Carbs (g)])/10,"0.0")
+-- the sum of the Carbs column as text with 1 decimal, and "g" at the end. The screen of the calculator shows this cell.
 ```
 
-Total carbs and total portions of the meal. SUM skips the empty rows. The portions come from the total carbs, not from adding up the rounded portions of each row.
+### D10 (total portions)
+
+```
+=TEXT(SUM(tblMeal[Carbs (g)])/10,"0.0")
+-- the sum of the Carbs column divided by 10, with 1 decimal. It doesn't add up the Portions column, because those are already rounded and the errors would add up: it rounds only once, at the end.
+```
 
 <br>
 

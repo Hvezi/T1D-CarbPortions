@@ -51,10 +51,10 @@ AnalysisData is hidden, not locked: right click on any tab > Unhide.
 
 ## Calculator
 
-- **tblMeal** (C13:G23): 10 rows, one per food. The user fills the beige cells, *Barcode* and *Amount (g or ml)*, and formulas fill the white ones, *Product*, *Carbs (g)* and *Portions*.
-- **Screen:** the total carbs and portions, two text boxes linked to K1 and K2. Columns J onwards are hidden.
-- **Keys:** C clears the meal and ← removes the last food (*vba/modCalculator.bas*).
-- *Amount* only accepts numbers of 0 or more, and each column shows a short help message when a cell is selected.
+- **tblMeal** (C13:G23): 10 rows, one per food. The user fills the beige cells, and formulas fill the white ones.
+- **Screen:** the total carbs and portions, two text boxes linked to D9 and D10.
+- **Key C:** clears the meal (*vba/modCalculator.bas*).
+- *Amount* only accepts numbers of 0 or more.
 - The sheet opens at 90% (*vba/Calculator.cls*).
 
 <br>
