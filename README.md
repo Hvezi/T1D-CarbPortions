@@ -2,6 +2,15 @@
   <img src="screenshots/banner.gif" alt="T1D Carb Portions" width="100%">
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Excel-365-217346?style=for-the-badge" alt="Excel 365">
+  <img src="https://img.shields.io/badge/Power%20Query-217346?style=for-the-badge" alt="Power Query">
+  <img src="https://img.shields.io/badge/Power%20Pivot-DAX-217346?style=for-the-badge" alt="Power Pivot DAX">
+  <img src="https://img.shields.io/badge/Data-Open%20Food%20Facts-ff8714?style=for-the-badge" alt="Open Food Facts">
+  <a href="https://github.com/Hvezi/T1D-CarbPortions/releases/latest"><img src="https://img.shields.io/github/v/release/Hvezi/T1D-CarbPortions?style=for-the-badge" alt="Release"></a>
+  <img src="https://img.shields.io/github/license/Hvezi/T1D-CarbPortions?style=for-the-badge" alt="License">
+</p>
+
 An Excel workbook to count carbs in food sold in Spain, built on the Open Food Facts database.
 
 
