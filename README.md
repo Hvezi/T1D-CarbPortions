@@ -39,7 +39,7 @@ A dashboard of the Spanish market, built only on the 235,834 products whose numb
 
 Five key numbers on top: products, median carbs, products with almost no carbs, products with almost no sugar, and brands. Below them, six charts: how products spread across carb intervals, how much of those carbs is sugar, whether package labels mean fewer carbs, who makes the products, where else they are sold, and the ten most scanned products sold only in Spain.
 
-The filters at the bottom change everything at once, with one exception: a filter doesn't change the chart that is already split by it. If you pick private labels, the brands chart keeps all the brands and greys out the rest, so you still see how big your choice is. Small touches like that are explained in [docs/decisions.md](docs/decisions.md).
+The filters at the bottom change everything at once, with one exception: a filter doesn't change the chart that is already split by it. If you pick private labels, the brands chart keeps showing the whole market. Small touches like that are explained in [docs/decisions.md](docs/decisions.md).
 
 ![Analysis](screenshots/analysis.png)
 
@@ -69,9 +69,7 @@ How far the data can be trusted. It shows how many products were flagged and whi
 
 ## Using the workbook
 
-Built and tested in Excel for Microsoft 365, version 2611, on Windows. Download `CarbPortions_full.xlsm` from [Releases](https://github.com/Hvezi/T1D-CarbPortions/releases). Windows blocks the macros of files downloaded from the internet, so before opening it, right click the file > Properties, tick Unblock and press OK. Then open it and start from **Home**: each card takes you to a sheet.
-
-To load newer data, download the CSV export from [Open Food Facts](https://world.openfoodfacts.org/data), put it in a `data/raw/` folder next to the workbook and use **Data > Refresh All**. It takes a few minutes.
+Built and tested in Excel for Microsoft 365, version 2611, on Windows. Download `CarbPortions_full.xlsm` from [Releases](https://github.com/Hvezi/T1D-CarbPortions/releases). Windows blocks the macros of files downloaded from the internet, so before opening it, right click the file > Properties, tick Unblock and press OK. Then open it and start from **Home**: each card takes you to a sheet. All the data is already inside, so there is nothing to set up.
 
 <br>
 

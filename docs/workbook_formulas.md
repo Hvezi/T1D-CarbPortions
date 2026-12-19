@@ -185,7 +185,7 @@ Every formula of the workbook and what each part does. Lines that start with -- 
 
 ## Settings
 
-### C3, C5 and C17
+### C3, C5 and C13
 
 ```
 =HYPERLINK("https://world.openfoodfacts.org/data", "Open Food Facts")

@@ -215,7 +215,7 @@ The filters go at the bottom because the dashboard shows the whole market first,
 
 - **Products in carb intervals:** columns, one per interval of 10g, with the share of products in each one. The 0-10g column is in a different colour, because almost half of the products are there. The rest share one colour.
 - **Sugar in carb intervals:** a lollipop with how much of the carbs is sugar in each interval. Each point gets a colour by its value, from beige to red, and changes colour when a filter changes the value.
-- **Does the label mean lower carbs?:** bars with the average carbs per 100g of the products that say "sugar free", "whole grain" or "gluten free" on the package, next to the ones that don't. A dashed line marks the top of the carb interval chosen in the filter, so a 24g bar doesn't look full when the interval is 20-30g.
+- **Does the label mean lower carbs?:** bars with the average carbs per 100g of the products that say "sugar free", "whole grain" or "gluten free" on the package, next to the ones that don't.
 - **Who makes the products:** a doughnut with the share of private labels, other brands and unknown brand.
 - **Also sold in:** a map of 17 European countries, coloured by the share of the products sold in Spain that are also sold there. A card next to it shows the country with the highest share.
 - **Most scanned in Spain:** the 10 most scanned products sold only in Spain, with their scans and their portions per 100g.
@@ -230,7 +230,7 @@ Pivot charts don't allow a lollipop and can lose their colours when the data ref
 
 Five filters: carb interval, brand type, and one for each package label (sugar free, whole grain, gluten free). The labels have one filter each because a product can say more than one thing.
 
-A filter doesn't change the chart that is already split by it. Picking private labels doesn't turn the doughnut into one full ring at 100%. It greys out the other brands, so you still see how big your choice is.
+A filter doesn't change the chart that is already split by it. Picking private labels doesn't turn the doughnut into one full ring at 100%: it keeps showing the whole market.
 
 The label filters say "Says sugar free" because they filter by what the package says, not by the real sugar.
 
@@ -267,3 +267,15 @@ The workbook opens on a cover with one card per sheet, each with a photo of the 
 The formulas and cells of the Search sheet were giving me problems, so I simplified them: one formula with FILTER, SORTBY, DROP and TAKE, and the page number is typed instead of changed with buttons.
 
 **Left out:** searching by brand or barcode, and words in any order.
+
+<br>
+
+## 19 December 2026
+
+### Data inside the workbook
+
+This data is hard to refresh and refreshing it isn't worth it: the export is a huge file, a refresh takes minutes, and the file had to sit in a fixed folder. So the option to refresh it is gone, together with the macros that worked out the path of the file and the Settings cards about it. The workbook comes with all the data inside, and whoever downloads it can use it without anything else. The Power Query code stays in powerquery/, because it shows how the data was cleaned.
+
+### Fewer chart details
+
+The labels chart no longer moves its top line with the carb filter, and the brands chart no longer greys out the brands not chosen. Both needed a macro that ran on every filter change and was hard to maintain.

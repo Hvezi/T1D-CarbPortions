@@ -13,7 +13,7 @@ What is on each sheet and where. Why it is built that way is in [decisions.md](d
 | Calculator | orange | Carbs and portions of a meal |
 | Analysis | orange | Dashboard of the Spanish market |
 | Quality | orange | How far the data can be trusted |
-| Settings | grey | Data source and how to refresh |
+| Settings | grey | Data source and license |
 | Data | grey | The clean product table |
 | AnalysisData | hidden | Pivot tables and cells behind the dashboard |
 
@@ -65,7 +65,7 @@ AnalysisData is hidden, not locked: right click on any tab > Unhide.
 - **Key numbers:** five cards. Each number is a text box linked to a cell in AnalysisData.
 - **Charts:** six, each one reading its numbers from AnalysisData. The most scanned list is a linked picture of a pivot table, so it changes with the filters.
 - **Filters:** carb interval, brand type, says sugar free, says whole grain, says gluten free.
-- **Macros:** the sheet opens at 80% (*vba/Analysis.cls*). When a filter changes, the labels chart moves its dashed line and the doughnut greys out the brands not chosen (*vba/AnalysisData.cls*).
+- **Macros:** the sheet opens at 80% (*vba/Analysis.cls*).
 
 <br>
 
@@ -86,15 +86,14 @@ One card per setting. Each value is a text box linked to the cell under it.
 - **Source** (C3) and **License** (C5): links to Open Food Facts and the Open Database License.
 - **DownloadDate** (C7): when the data was downloaded, typed by hand.
 - **Products** (C9): number of products in the table.
-- **How to refresh** (C11), **Data file** (C13), **Requirements** (C15) and **Repository** (C17).
-- **FilePath** (F2, hidden column): the full address of the data file, which Power Query reads. It's empty in the saved file. A macro fills it when the workbook opens and again right after saving (*vba/ThisWorkbook.cls*).
+- **Requirements** (C11) and **Repository** (C13).
 
 <br>
 
 ## Data
 
 - **tblProducts:** 246,846 products and 32 columns, loaded by Power Query (*powerquery/qSource.pq*). The last two, *search_name* and *search_brand*, are only for searching.
-- Data > Refresh All reads the whole file again and takes a few minutes.
+- The data is loaded once and the workbook doesn't refresh it (decisions.md, "Data inside the workbook").
 
 <br>
 
